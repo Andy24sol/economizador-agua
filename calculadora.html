@@ -1,0 +1,362 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calculadora de ahorro de agua · VRTEC</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: columna de 920px; pestañas "Un predio" y "Varios predios"; datos y resultado lado a lado, apilan en móvil. */
+:root{
+  --bg:#f4f7f8; --surface:#ffffff; --fg:#14262c; --muted:#53666d; --line:#d3dde0;
+  --accent:#0b6e8a; --accent-fg:#ffffff;
+  --ok:#17794a; --ok-bg:#e0f3e8; --mid:#8a5a00; --mid-bg:#fbefd2; --bad:#a3302f; --bad-bg:#fbe3e2;
+  --chart-pos:#17794a; --chart-neg:#a3302f; --grid:#e3eaec;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-head:"Space Grotesk","Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1a1e; --surface:#15262c; --fg:#e6f0f2; --muted:#9bb0b6; --line:#27404a;
+  --accent:#4cc3e0; --accent-fg:#06222b;
+  --ok:#5ed39a; --ok-bg:#12382a; --mid:#f0c35e; --mid-bg:#3a2e0e; --bad:#ff9a97; --bad-bg:#3d1b1b;
+  --chart-pos:#5ed39a; --chart-neg:#ff9a97; --grid:#1f343c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1a1e; --surface:#15262c; --fg:#e6f0f2; --muted:#9bb0b6; --line:#27404a;
+  --accent:#4cc3e0; --accent-fg:#06222b;
+  --ok:#5ed39a; --ok-bg:#12382a; --mid:#f0c35e; --mid-bg:#3a2e0e; --bad:#ff9a97; --bad-bg:#3d1b1b;
+  --chart-pos:#5ed39a; --chart-neg:#ff9a97; --grid:#1f343c; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  padding-block:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--font-head);font-size:28px;line-height:1.15;margin:0 0 6px;text-wrap:balance}
+.lead{margin:0;color:var(--muted);max-width:62ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:transparent;color:var(--fg);border:1px solid var(--line);padding:8px 16px;border-radius:999px;font-weight:600}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+h2{font-family:var(--font-head);font-size:17px;margin:0}
+label{font-weight:500;font-size:14px;display:block;margin-bottom:6px}
+.hint{color:var(--muted);font-size:13px;margin-top:5px}
+input[type=number],input[type=text],select{width:100%;padding:10px 12px;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-width:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.val{font-variant-numeric:tabular-nums;font-weight:600}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:600;font-size:13px;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.mid{background:var(--mid-bg);color:var(--mid)}.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.big{font-family:var(--font-head);font-size:38px;line-height:1.05;font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:1fr auto;gap:8px 12px;margin:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-size:11px;font-family:var(--font-body)}
+button{font:inherit;font-weight:600;padding:10px 16px;border-radius:8px;border:0;background:var(--accent);color:var(--accent-fg);cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+button.small{padding:6px 10px;font-size:13px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+.msg{font-size:13px;color:var(--ok);min-height:1.2em;margin:0}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:600;padding:6px 8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input,td select{padding:7px 8px;font-size:14px}
+td.num{text-align:right;white-space:nowrap}
+tfoot td{font-weight:700;border-bottom:0;padding-top:12px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.sum div{border:1px solid var(--line);border-radius:8px;padding:12px}
+.sum .k{font-size:12.5px;color:var(--muted)}
+.sum .v{font-family:var(--font-head);font-size:22px;font-variant-numeric:tabular-nums}
+</style></head><body>
+
+<div class="wrap">
+  <header>
+    <h1>Calculadora de ahorro de agua</h1>
+    <p class="lead">Estime cuánto ahorraría su edificio, hotel o negocio con un dispositivo de reducción de consumo y en cuántos meses se paga la inversión. Para una administradora, evalúe varios predios a la vez.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Modo de cálculo">
+    <button class="tab" id="tab-uno" role="tab" aria-selected="true" aria-controls="vista-uno" type="button">Un predio</button>
+    <button class="tab" id="tab-varios" role="tab" aria-selected="false" aria-controls="vista-varios" type="button">Varios predios</button>
+  </div>
+
+  <div id="vista-uno">
+    <div class="grid">
+      <section class="panel" aria-labelledby="h-datos">
+        <h2 id="h-datos">Sus datos</h2>
+
+        <div>
+          <label for="tipo">Tipo de factura</label>
+          <select id="tipo">
+            <option value="1">Mensual (negocio, institución)</option>
+            <option value="2">Bimestral (predio residencial)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="factura">Valor de la factura de agua (COP)</label>
+          <input id="factura" type="number" inputmode="numeric" min="0" step="10000" value="3500000">
+          <div class="hint">Total de acueducto y alcantarillado de un periodo.</div>
+        </div>
+
+        <div>
+          <label for="diam">Diámetro de la tubería de entrada</label>
+          <select id="diam">
+            <option value="1750000">1/2 pulgada (de contado: COP 1.750.000; hasta COP 2.500.000)</option>
+            <option value="">3/4 a 3 pulgadas (precio por cotizar)</option>
+            <option value="30000000">4 pulgadas (referencia: COP 30.000.000)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="precio">Precio de contado (COP)</label>
+          <input id="precio" type="number" inputmode="numeric" min="0" step="50000" value="4000000">
+          <div class="hint">Desde COP 1.750.000 (1/2 pulgada) hasta COP 30.000.000 (4 pulgadas). Escriba el valor cotizado.</div></div><div><label for="precio2">Precio con otras condiciones (COP, opcional)</label><input id="precio2" type="number" inputmode="numeric" min="0" step="50000" value="2500000"><div class="hint">El precio puede variar según el comprador y la forma de pago. Para 1/2 pulgada puede llegar a COP 2.500.000.</div>
+        </div>
+
+        <div>
+          <div class="row"><label for="ahorro" style="margin:0">Ahorro esperado</label><span class="val" id="ahorroTxt">20 %</span></div>
+          <input id="ahorro" type="range" min="5" max="40" step="1" value="20">
+          <div class="hint">Supuesto de partida. Úselo con el ahorro medido en instalaciones similares.</div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-res" aria-live="polite">
+        <h2 id="h-res">Resultado estimado</h2>
+        <div>
+          <div class="hint" style="margin:0 0 4px">Retorno de la inversión</div>
+          <div class="big" id="retorno">—</div>
+          <div style="margin-top:8px"><span class="pill" id="semaforo">—</span></div>
+        </div>
+        <dl class="kv">
+          <dt>Factura mensual equivalente</dt><dd id="fmes">—</dd>
+          <dt>Ahorro por mes</dt><dd id="amensual">—</dd>
+          <dt>Ahorro por año</dt><dd id="aanual">—</dd>
+          <dt>Ahorro neto a 3 años</dt><dd id="a3">—</dd>
+          <dt>Retorno con otras condiciones</dt><dd id="retorno2">—</dd>
+        </dl>
+        <svg id="chart" class="chart" viewBox="0 0 400 190" role="img" aria-label="Ahorro acumulado menos la inversión, mes a mes"></svg>
+        <div class="btns">
+          <button id="copiar" type="button">Copiar resumen</button>
+        </div>
+        <p class="msg" id="msg"></p>
+      </section>
+    </div>
+  </div>
+
+  <div id="vista-varios" hidden>
+    <section class="panel" aria-labelledby="h-var">
+      <h2 id="h-var">Varios predios</h2>
+      <p class="hint" style="margin:0">Las tres filas iniciales son ejemplos. Reemplácelas con sus predios o bórrelas.</p>
+      <div>
+        <div class="row"><label for="ahorroV" style="margin:0">Ahorro esperado para todos los predios</label><span class="val" id="ahorroVTxt">20 %</span></div>
+        <input id="ahorroV" type="range" min="5" max="40" step="1" value="20">
+      </div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Predio</th><th>Factura</th><th>Valor factura (COP)</th><th>Precio dispositivo (COP)</th><th class="num">Ahorro por mes</th><th>Retorno</th><th></th></tr>
+          </thead>
+          <tbody id="filas"></tbody>
+          <tfoot>
+            <tr><td colspan="2">Total</td><td class="num" id="tFactura">—</td><td class="num" id="tPrecio">—</td><td class="num" id="tAhorro">—</td><td id="tRetorno" colspan="2">—</td></tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="btns">
+        <button id="agregar" type="button" class="ghost">Agregar predio</button>
+        <button id="copiarV" type="button">Copiar resumen</button>
+      </div>
+      <p class="msg" id="msgV"></p>
+
+      <div class="sum" aria-live="polite">
+        <div><div class="k">Inversión total</div><div class="v" id="sInv">—</div></div>
+        <div><div class="k">Ahorro por mes</div><div class="v" id="sMes">—</div></div>
+        <div><div class="k">Retorno del conjunto</div><div class="v" id="sRet">—</div></div>
+        <div><div class="k">Ahorro neto a 3 años</div><div class="v" id="s3">—</div></div>
+      </div>
+    </section>
+  </div>
+
+  <p class="note">Estimación orientativa con los datos que usted ingresa. El ahorro real depende del consumo, la presión y la instalación, y se confirma con medición. No constituye una garantía de resultado. Para un análisis con su factura, envíe este resumen a VRTEC. <a href="index.html#contacto">Contáctenos</a>.</p>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var fmt=new Intl.NumberFormat('es-CO',{maximumFractionDigits:0});
+  var cop=function(n){return '$ '+fmt.format(Math.round(n))};
+  var lastSummary='',lastSummaryV='';
+
+  function veredicto(retorno,tienePrecio){
+    if(!isFinite(retorno)||!tienePrecio){return {t:'—',c:'mid',txt:'Ingrese los datos'}}
+    if(retorno>120){return {t:'Más de 10 años',c:'bad',txt:'No recomendable con estos datos'}}
+    var t=(retorno<10?retorno.toFixed(1).replace('.',','):String(Math.round(retorno)))+' meses';
+    if(retorno<=8){return {t:t,c:'ok',txt:'Retorno rápido'}}
+    if(retorno<=18){return {t:t,c:'mid',txt:'Retorno medio'}}
+    return {t:t,c:'bad',txt:'Retorno largo'};
+  }
+
+  /* ---------- Un predio ---------- */
+  function calc(){
+    var meses=Number($('tipo').value)||1;
+    var factura=Math.max(0,Number($('factura').value)||0);
+    var precio=Math.max(0,Number($('precio').value)||0);
+    var pct=Number($('ahorro').value)/100;
+    $('ahorroTxt').textContent=Math.round(pct*100)+' %';
+
+    var fmes=factura/meses, am=fmes*pct;
+    var retorno=am>0?precio/am:Infinity;
+
+    $('fmes').textContent=cop(fmes);
+    $('amensual').textContent=cop(am);
+    $('aanual').textContent=cop(am*12);
+    $('a3').textContent=cop(am*36-precio);
+    var precio2=Math.max(0,Number($('precio2').value)||0);
+    var retorno2Txt='—';
+    if(precio2>precio&&am>0){retorno2Txt=veredicto(precio2/am,true).t}
+    $('retorno2').textContent=retorno2Txt;
+
+    var v=veredicto(retorno,precio>0);
+    $('retorno').textContent=v.t;
+    $('semaforo').textContent=v.txt;
+    $('semaforo').className='pill '+v.c;
+    draw(precio,am,retorno);
+
+    lastSummary='Estimación de ahorro de agua\n'
+      +'Factura mensual equivalente: '+cop(fmes)+'\n'
+      +'Ahorro esperado: '+Math.round(pct*100)+' %\n'
+      +'Precio del dispositivo: '+cop(precio)+'\n'
+      +'Ahorro por mes: '+cop(am)+' | por año: '+cop(am*12)+'\n'
+      +'Retorno: '+v.t+' ('+v.txt+')\n'
+      +(retorno2Txt!=='—'?'Con otras condiciones (precio '+cop(precio2)+'): retorno '+retorno2Txt+'\n':'')
+      +'Estimación orientativa, sujeta a medición.';
+  }
+
+  function draw(precio,am,retorno){
+    var svg=$('chart'),W=400,H=190,L=54,R=10,T=12,B=26,N=36;
+    var minV=-precio,maxV=Math.max(am*N-precio,0);
+    if(maxV===minV){maxV=minV+1}
+    var pad=(maxV-minV)*0.08;minV-=pad;maxV+=pad;
+    var x=function(m){return L+(W-L-R)*m/N};
+    var y=function(v){return T+(H-T-B)*(1-(v-minV)/(maxV-minV))};
+    var out='';
+    [minV+pad,0,maxV-pad].forEach(function(v){
+      out+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--grid)" stroke-width="1"/>';
+      var lab=(Math.abs(v)>=1e6?(v/1e6).toFixed(1).replace('.',',')+' M':fmt.format(Math.round(v/1e3))+' mil');
+      out+='<text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+lab+'</text>';
+    });
+    [0,12,24,36].forEach(function(m){
+      out+='<text x="'+x(m)+'" y="'+(H-8)+'" text-anchor="middle">'+m+'</text>';
+    });
+    out+='<text x="'+(W-R)+'" y="'+(T-1)+'" text-anchor="end">meses</text>';
+    out+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(0)+'" y2="'+y(0)+'" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>';
+    var pts=[];for(var m=0;m<=N;m++){pts.push(x(m)+','+y(am*m-precio))}
+    out+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>';
+    if(isFinite(retorno)&&retorno<=N&&am>0){
+      out+='<circle cx="'+x(retorno)+'" cy="'+y(0)+'" r="5" fill="var(--chart-pos)"/>';
+      var anchor=retorno>N*0.7?'end':'start',dx=retorno>N*0.7?-8:8;
+      out+='<text x="'+(x(retorno)+dx)+'" y="'+(y(0)-9)+'" text-anchor="'+anchor+'">se paga</text>';
+    }
+    out+='<circle cx="'+x(0)+'" cy="'+y(-precio)+'" r="4" fill="var(--chart-neg)"/>';
+    svg.innerHTML=out;
+  }
+
+  /* ---------- Varios predios ---------- */
+  var ejemplos=[
+    {n:'Conjunto ejemplo A',m:'2',f:1800000,p:4500000},
+    {n:'Edificio ejemplo B',m:'1',f:6200000,p:9000000},
+    {n:'Hotel ejemplo C',m:'1',f:12000000,p:18000000}
+  ];
+
+  function addRow(d){
+    var tr=document.createElement('tr');
+    tr.innerHTML=
+      '<td><input type="text" class="cn" aria-label="Nombre del predio" maxlength="60"></td>'
+     +'<td><select class="cm" aria-label="Periodo de la factura"><option value="1">Mensual</option><option value="2">Bimestral</option></select></td>'
+     +'<td><input type="number" class="cf" aria-label="Valor de la factura" inputmode="numeric" min="0" step="10000"></td>'
+     +'<td><input type="number" class="cp" aria-label="Precio del dispositivo" inputmode="numeric" min="0" step="50000"></td>'
+     +'<td class="num ca">—</td>'
+     +'<td><span class="pill mid cr">—</span></td>'
+     +'<td><button type="button" class="ghost small cx" aria-label="Quitar predio">Quitar</button></td>';
+    tr.querySelector('.cn').value=d.n||'';
+    tr.querySelector('.cm').value=d.m||'1';
+    tr.querySelector('.cf').value=d.f||'';
+    tr.querySelector('.cp').value=d.p||'';
+    $('filas').appendChild(tr);
+  }
+
+  function calcV(){
+    var pct=Number($('ahorroV').value)/100;
+    $('ahorroVTxt').textContent=Math.round(pct*100)+' %';
+    var rows=$('filas').querySelectorAll('tr');
+    var tF=0,tP=0,tA=0,lineas=[];
+    rows.forEach(function(tr){
+      var meses=Number(tr.querySelector('.cm').value)||1;
+      var f=Math.max(0,Number(tr.querySelector('.cf').value)||0);
+      var p=Math.max(0,Number(tr.querySelector('.cp').value)||0);
+      var fm=f/meses, am=fm*pct, ret=am>0?p/am:Infinity;
+      tr.querySelector('.ca').textContent=cop(am);
+      var v=veredicto(ret,p>0);
+      var pill=tr.querySelector('.cr');
+      pill.textContent=v.t;pill.className='pill cr '+v.c;
+      tF+=fm;tP+=p;tA+=am;
+      lineas.push((tr.querySelector('.cn').value||'Predio')+': factura mensual '+cop(fm)+', precio '+cop(p)+', ahorro/mes '+cop(am)+', retorno '+v.t);
+    });
+    var rt=tA>0?tP/tA:Infinity, vt=veredicto(rt,tP>0);
+    $('tFactura').textContent=cop(tF)+' / mes';
+    $('tPrecio').textContent=cop(tP);
+    $('tAhorro').textContent=cop(tA);
+    $('tRetorno').textContent=vt.t+' · '+vt.txt;
+    $('sInv').textContent=cop(tP);
+    $('sMes').textContent=cop(tA);
+    $('sRet').textContent=vt.t;
+    $('s3').textContent=cop(tA*36-tP);
+    lastSummaryV='Estimación de ahorro de agua, '+rows.length+' predios\n'
+      +'Ahorro esperado: '+Math.round(pct*100)+' %\n'
+      +lineas.join('\n')+'\n'
+      +'Total: inversión '+cop(tP)+', ahorro por mes '+cop(tA)+', retorno '+vt.t+'\n'
+      +'Estimación orientativa, sujeta a medición.';
+  }
+
+  /* ---------- Eventos ---------- */
+  $('diam').addEventListener('change',function(){
+    if(this.value){$('precio').value=this.value;$('precio2').value=(this.value==='1750000'?'2500000':'')}
+    calc();
+  });
+  ['tipo','factura','precio','precio2','ahorro'].forEach(function(id){
+    $(id).addEventListener('input',calc);$(id).addEventListener('change',calc);
+  });
+  $('ahorroV').addEventListener('input',calcV);
+  $('filas').addEventListener('input',calcV);
+  $('filas').addEventListener('change',calcV);
+  $('filas').addEventListener('click',function(e){
+    var b=e.target.closest('.cx');
+    if(b){b.closest('tr').remove();calcV()}
+  });
+  $('agregar').addEventListener('click',function(){addRow({m:'1'});calcV()});
+
+  function copiar(texto,msgId){
+    var ok=function(){$(msgId).textContent='Resumen copiado.'};
+    var fail=function(){
+      var ta=document.createElement('textarea');ta.value=texto;document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');ok()}catch(e){$(msgId).textContent='Seleccione y copie el texto manualmente.'}
+      document.body.removeChild(ta);
+    };
+    try{navigator.clipboard.writeText(texto).then(ok,fail)}catch(e){fail()}
+  }
+  $('copiar').addEventListener('click',function(){copiar(lastSummary,'msg')});
+  $('copiarV').addEventListener('click',function(){copiar(lastSummaryV,'msgV')});
+
+  function mostrar(uno){
+    $('vista-uno').hidden=!uno;$('vista-varios').hidden=uno;
+    $('tab-uno').setAttribute('aria-selected',uno?'true':'false');
+    $('tab-varios').setAttribute('aria-selected',uno?'false':'true');
+  }
+  $('tab-uno').addEventListener('click',function(){mostrar(true)});
+  $('tab-varios').addEventListener('click',function(){mostrar(false)});
+
+  ejemplos.forEach(addRow);
+  calc();calcV();
+})();
+</script>
+</body></html>
