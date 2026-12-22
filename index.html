@@ -20,7 +20,6 @@ body{margin:0;background:transparent;color:var(--fg);font-family:Inter,system-ui
 .w{max-width:1040px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 h1,h2,h3,.num{font-family:"Space Grotesk",sans-serif}
 header.top{background:transparent;color:var(--hero-fg);position:relative;overflow:hidden}
-header.top:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-120px;top:-140px;background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,0) 70%);pointer-events:none}
 nav{display:flex;justify-content:space-between;align-items:center;padding-block:16px;gap:12px;flex-wrap:wrap}
 nav b{font-family:"Space Grotesk",sans-serif;font-size:20px;letter-spacing:1.5px}
 nav a{color:var(--hero-fg);text-decoration:none;margin-left:18px;font-size:14px;opacity:.9}
@@ -90,9 +89,9 @@ footer{padding-block:28px;color:var(--muted);font-size:13px;border-top:1px solid
 <nav><b>VRTEC</b><span><a href="#calcule" class="keep">Su ahorro</a><a href="#caso">Caso real</a><a href="#inversion">Inversión</a><a href="#preguntas">Preguntas</a></span></nav>
 <div class="hero"><div>
 <span class="kicker">Economizador OPENWAY · Bogotá</span>
-<h1>La factura del agua pesa cada mes. <em>Puede pesar casi un tercio menos.</em></h1>
-<p class="lead">Sabemos lo que cuesta: es un gasto fijo que sube y que casi nunca se puede recortar sin afectar a quienes viven o trabajan en el predio. El equipo se instala una sola vez, después del medidor, sin cambiar hábitos. En una vivienda de Bogotá el consumo bimestral pasó de 30 a 20 m³.</p>
-<a class="btn wa" data-wa href="#">Hablemos por WhatsApp</a><a class="btn alt" href="#calcule">¿Cuánto ahorraría?</a></div>
+<h1>Imagine abrir su factura de agua y ver <em>casi un tercio menos</em></h1>
+<p class="lead">Es la cuenta que llega todos los meses y rara vez baja. Con el economizador OPENWAY sí puede bajar: se instala una sola vez, después del medidor, y en el predio todo sigue como siempre. En una casa de Bogotá el consumo bimestral pasó de 30 a 20 m³, y la factura lo notó.</p>
+<a class="btn wa" data-wa href="#">Quiero bajar mi factura</a><a class="btn alt" href="#calcule">Ver cuánto ahorraría</a></div>
 <div class="proof" id="proof"><div class="big"><span class="num">&minus;31&nbsp;%</span><span>de consumo diario en una vivienda real</span></div>
 <div class="bars">
 <div><b>29</b><i style="--h:97%"></i>may–jul</div><div><b>30</b><i style="--h:100%"></i>jul–sep</div><div><b>20</b><i class="g" style="--h:67%"></i>sep–oct<br>con equipo</div></div>
@@ -132,8 +131,8 @@ footer{padding-block:28px;color:var(--muted);font-size:13px;border-top:1px solid
 <details><summary>¿Tiene garantía?</summary><p>Sí, el fabricante da un año de garantía por defecto de fabricación.</p></details>
 <details><summary>¿Y si mi ahorro no justifica el equipo?</summary><p>Revisamos su factura antes de cotizar. Si el ahorro estimado no cubre la inversión en un plazo razonable, se lo decimos.</p></details>
 <details><summary>¿Los resultados están garantizados?</summary><p>No. El ahorro depende del consumo, la presión y el uso de cada predio. Por eso mostramos los casos medidos con sus fechas.</p></details></section>
-<section id="contacto"><div class="cta"><h2>Su factura de agua no tiene por qué pesar tanto</h2><p>Cuéntenos por WhatsApp cuánto paga al mes y, si lo conoce, el diámetro de entrada. Le decimos con franqueza si el equipo le conviene.</p>
-<a class="btn wa" data-wa href="#">Hablemos por WhatsApp</a><a class="btn alt" id="mail" hidden>Prefiero el correo</a>
+<section id="contacto"><div class="cta"><h2>Su próxima factura de agua puede ser distinta</h2><p>Cuéntenos por WhatsApp cuánto paga al mes y, si lo conoce, el diámetro de entrada. Le decimos con franqueza si el equipo le conviene.</p>
+<a class="btn wa" data-wa href="#">Quiero bajar mi factura</a><a class="btn alt" id="mail" hidden>Prefiero el correo</a>
 <p class="note" id="contactoTxt" style="color:inherit;opacity:.85"></p></div></section>
 </main>
 <footer><div class="w"><b>VRTEC &amp; Cía S.A.S.</b> · Desde 2001 · vrtecsas.com · <a href="calculadora.html" style="color:inherit">Calculadora detallada</a></div></footer>
