@@ -73,6 +73,11 @@ td,th{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line)}th{b
 @media(max-width:760px){.case{grid-template-columns:1fr}}
 .case .box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
 .case .bars{height:190px}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 26px}@media(max-width:700px){.cmp{grid-template-columns:1fr}}
+.cmp figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(10,138,160,.12)}
+.cmp img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover}
+.cmp figcaption{padding:14px 16px 16px;font-size:15px;color:var(--muted)}.cmp figcaption b{display:block;color:var(--fg);font-family:"Space Grotesk",sans-serif;font-size:18px;margin-bottom:2px}
+.cmp .tag{display:inline-block;font-size:12px;font-weight:600;border-radius:20px;padding:3px 10px;margin-bottom:8px;background:#ffe9d6;color:#8a3b00}.cmp .ok .tag{background:#d8f5ee;color:#065f4b}
 .photo{width:100%;max-width:560px;height:auto;border-radius:14px;display:block;margin-bottom:22px}
 ul.l{columns:2;gap:30px;padding-left:18px;margin:0}@media(max-width:600px){ul.l{columns:1}}
 details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
@@ -107,6 +112,10 @@ footer{padding-block:28px;color:var(--muted);font-size:13px;border-top:1px solid
 <div><small>Mediana medida · 39 %</small><b id="s39">–</b><em id="m39"></em></div></div>
 <p class="note">Ahorro por año sobre su factura. El precio del equipo depende del diámetro de entrada (desde COP 1.750.000 para 1/2 pulgada) y el retorno típico es de 6 a 8 meses en cuentas superiores a COP 1.000.000. Es una estimación, no una garantía.</p></div></div></section>
 <section id="como"><h2>Por qué baja la factura sin usar menos agua</h2><p class="sub">El medidor no distingue entre agua y aire: si hay aire en la tubería, también lo registra y usted lo paga. El economizador reduce el aire que llega al medidor. El agua que usted usa es la misma; lo que baja es lo que le cobran. Se instala después del medidor, en la tubería del propietario, sin obras en la red del acueducto.</p>
+<div class="cmp">
+<figure><img src="flujo-agua-normal.webp" width="1344" height="756" loading="lazy" alt="Ilustración: tubería con agua mezclada con aire y burbujas"><figcaption><span class="tag">Sin economizador</span><b>Agua con aire</b>El medidor cuenta el aire junto con el agua, y usted lo paga.</figcaption></figure>
+<figure class="ok"><img src="flujo-agua-sin-aire.webp" width="1344" height="756" loading="lazy" alt="Ilustración: tubería con flujo de agua continuo y sin aire"><figcaption><span class="tag">Con economizador</span><b>Agua sin aire</b>El medidor registra el agua que usted realmente usa.</figcaption></figure></div>
+<p class="note" style="margin-top:-12px;margin-bottom:24px">Ilustraciones conceptuales, no fotografías de una instalación.</p>
 <img class="photo" src="equipo-openway.jpg" alt="Economizadores y venturis OPENWAY en acero inoxidable" width="1181" height="882" loading="lazy">
 <h2 style="margin-top:34px">El programa, en cuatro pasos</h2><div class="cards">
 <div class="card step"><b class="n">1</b><h3>Revisamos su factura y su instalación</h3><p>Analizamos sus facturas, el medidor y las condiciones de la tubería. Si el ahorro no justifica la inversión, se lo decimos.</p></div>
